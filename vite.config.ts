@@ -2,6 +2,7 @@ import tailwindcss from '@tailwindcss/vite';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vite';
+import { resolvePagesBasePath } from './src/lib/config/pages';
 
 export default defineConfig({
 	define: {
@@ -23,8 +24,10 @@ export default defineConfig({
 			}),
 
 			paths: {
-				// Set BASE_PATH=/repo-name when deploying to <user>.github.io/<repo-name>
-				base: (process.env.BASE_PATH as `/${string}` | undefined) || ''
+				base: resolvePagesBasePath(
+					process.env.BASE_PATH,
+					process.env.GITHUB_ACTIONS === 'true' ? process.env.GITHUB_REPOSITORY : undefined
+				)
 			}
 		})
 	]

@@ -29,6 +29,8 @@ Deep-dive documentation lives in [`docs/`](docs/README.md) — architecture, [da
 3. **Enable GitHub Pages** (Settings → Pages → Source: *GitHub Actions*) and push to `main` — [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds and deploys automatically. The repository is **auto-detected** from the Actions environment, so this works with zero code changes.
 4. Optionally customise [`forum.config.ts`](forum.config.ts) (project root) — branding, admins, features, theme.
 
+The build uses the repository path for project sites and the root path for an account or organization site named `<owner>.github.io`. Set the build environment variable `BASE_PATH=/` for a custom domain serving the forum at its root, or set `BASE_PATH=/your-path` if the site is hosted under a different path.
+
 ## Configuration
 
 Everything lives in [`forum.config.ts`](forum.config.ts). Every option is optional; the full schema with defaults is in [`src/lib/config/schema.ts`](src/lib/config/schema.ts).
