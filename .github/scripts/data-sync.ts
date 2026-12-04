@@ -21,6 +21,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path';
 import userConfig from '../../forum.config';
 import { mergeConfig } from '../../src/lib/config/schema';
+import { applyCommentModeration } from '../../src/lib/github/comment-moderation';
 import {
 	computeLedger,
 	meetsRequirement,
@@ -67,6 +68,8 @@ interface ScanReply {
 	createdAt: string;
 	author: Actor | null;
 	reactionGroups: ReactionGroup[];
+	isMinimized: boolean;
+	deletedAt: string | null;
 }
 interface ScanComment extends ScanReply {
 	isAnswer: boolean;
@@ -152,10 +155,10 @@ async function scan(): Promise<{
 							comments(first: 100) {
 								totalCount
 								nodes {
-									id bodyHTML createdAt isAnswer ${ACTOR} ${REACTIONS}
+									id bodyHTML createdAt isAnswer isMinimized deletedAt ${ACTOR} ${REACTIONS}
 									replies(first: 100) {
 										totalCount
-										nodes { id bodyHTML createdAt ${ACTOR} ${REACTIONS} }
+										nodes { id bodyHTML createdAt isMinimized deletedAt ${ACTOR} ${REACTIONS} }
 									}
 								}
 							}
@@ -246,13 +249,15 @@ function toArchivedDiscussion(d: ScanDiscussion) {
 		comments: {
 			totalCount: d.comments.totalCount,
 			pageInfo: { endCursor: null, hasNextPage: false },
-			nodes: d.comments.nodes.map((c) => ({
+			nodes: applyCommentModeration(d.comments.nodes.map((c) => ({
 				id: c.id,
 				bodyHTML: c.bodyHTML,
 				createdAt: c.createdAt,
 				isAnswer: c.isAnswer,
 				author: c.author,
 				reactionGroups: neutralReactions(c.reactionGroups),
+				isMinimized: c.isMinimized,
+				deletedAt: c.deletedAt,
 				replies: {
 					totalCount: c.replies.totalCount,
 					nodes: c.replies.nodes.map((r) => ({
@@ -260,10 +265,12 @@ function toArchivedDiscussion(d: ScanDiscussion) {
 						bodyHTML: r.bodyHTML,
 						createdAt: r.createdAt,
 						author: r.author,
+						isMinimized: r.isMinimized,
+						deletedAt: r.deletedAt,
 						reactionGroups: neutralReactions(r.reactionGroups)
 					}))
 				}
-			}))
+			})))
 		}
 	};
 }

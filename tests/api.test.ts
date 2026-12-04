@@ -243,9 +243,75 @@ describe('listDiscussions', () => {
 });
 
 describe('getDiscussion', () => {
-	it('returns the discussion', async () => {
-		fetchMock.mockResolvedValue(gqlOk({ repository: { discussion: { id: 'D', number: 7 } } }));
-		expect(await api.getDiscussion(7)).toEqual({ id: 'D', number: 7 });
+	it('keeps moderation placeholders and visible replies without their hidden content', async () => {
+		const pageInfo = { endCursor: 'cursor', hasNextPage: true };
+		const reply = (id: string) => ({
+			id,
+			bodyHTML: `<p>${id}</p>`,
+			author: { login: 'alice' },
+			reactionGroups: [{ content: 'HEART' }]
+		});
+		const discussion = {
+			id: 'D',
+			number: 7,
+			comments: {
+				totalCount: 3,
+				pageInfo,
+				nodes: [
+					{
+						...reply('minimized-parent'),
+						isAnswer: true,
+						isMinimized: true,
+						replies: {
+							totalCount: 3,
+							nodes: [
+								reply('visible-reply'),
+								{ ...reply('minimized-reply'), isMinimized: true },
+								{ ...reply('deleted-reply'), deletedAt: '2026-01-01T00:00:00Z' }
+							]
+						}
+					},
+					{
+						...reply('deleted-parent'),
+						deletedAt: '2026-01-01T00:00:00Z',
+						replies: { totalCount: 0, nodes: [] }
+					},
+					{
+						...reply('visible-parent'),
+						isMinimized: false,
+						deletedAt: null,
+						replies: { totalCount: 0, nodes: [] }
+					}
+				]
+			}
+		};
+		fetchMock.mockResolvedValue(gqlOk({ repository: { discussion } }));
+
+		const result = await api.getDiscussion(7);
+		expect(result.comments).toEqual({
+			totalCount: 3,
+			pageInfo,
+			nodes: [
+				{
+					...discussion.comments.nodes[0],
+					bodyHTML: '',
+					author: null,
+					reactionGroups: [],
+					isAnswer: false,
+					replies: { totalCount: 3, nodes: [reply('visible-reply')] }
+				},
+				{
+					...discussion.comments.nodes[1],
+					bodyHTML: '',
+					author: null,
+					reactionGroups: [],
+					isAnswer: false
+				},
+				discussion.comments.nodes[2]
+			]
+		});
+		const request = JSON.parse(fetchMock.mock.calls[0][1].body);
+		expect(request.query.match(/isMinimized deletedAt/g)).toHaveLength(2);
 	});
 
 	it('throws when it does not exist', async () => {
@@ -453,7 +519,9 @@ describe('user profiles', () => {
 								ownComment('c1'),
 								ownComment('leak-author', 'mallory'),
 								ownComment('leak-repo', 'Alice', 'other/repo'),
-								ownComment('leak-ghost', '')
+								ownComment('leak-ghost', ''),
+								{ ...ownComment('minimized'), isMinimized: true },
+								{ ...ownComment('deleted'), deletedAt: '2026-01-01T00:00:00Z' }
 							]
 						}
 					})

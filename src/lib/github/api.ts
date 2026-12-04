@@ -1,8 +1,10 @@
 import { invalidateCache } from '$lib/cache';
 import { forumConfig } from '$lib/config';
 import { auth } from './auth.svelte';
+import { applyCommentModeration, isModerated } from './comment-moderation';
 import type {
 	Category,
+	CommentModeration,
 	Discussion,
 	DiscussionListItem,
 	DiscussionPage,
@@ -231,13 +233,13 @@ export async function getDiscussion(number: number): Promise<Discussion> {
 						totalCount
 						pageInfo { endCursor hasNextPage }
 						nodes {
-							id bodyHTML createdAt isAnswer
+							id bodyHTML createdAt isAnswer isMinimized deletedAt
 							${ACTOR}
 							${REACTIONS}
 							replies(first: 100) {
 								totalCount
 								nodes {
-									id bodyHTML createdAt
+									id bodyHTML createdAt isMinimized deletedAt
 									${ACTOR}
 									${REACTIONS}
 								}
@@ -249,8 +251,15 @@ export async function getDiscussion(number: number): Promise<Discussion> {
 		}`,
 		{ owner: forumConfig.repo.owner, repo: forumConfig.repo.name, number }
 	);
-	if (!data.repository.discussion) throw new GitHubError('Discussion not found.', 404);
-	return data.repository.discussion;
+	const discussion = data.repository.discussion;
+	if (!discussion) throw new GitHubError('Discussion not found.', 404);
+	return {
+		...discussion,
+		comments: {
+			...discussion.comments,
+			nodes: applyCommentModeration(discussion.comments.nodes)
+		}
+	};
 }
 
 export async function searchDiscussions(term: string): Promise<SearchResult> {
@@ -271,7 +280,7 @@ export async function searchDiscussions(term: string): Promise<SearchResult> {
 /* User profiles  */
 /* -------------- */
 
-const PROFILE_COMMENT = `id bodyText createdAt author { login } discussion { number title repository { nameWithOwner } }`;
+const PROFILE_COMMENT = `id bodyText createdAt isMinimized deletedAt author { login } discussion { number title repository { nameWithOwner } }`;
 // The `repositoryId` scoping on repositoryDiscussions/-Comments is not
 // reliably honoured by GitHub's API, and repositoryDiscussionComments has been
 // observed returning comments *other users* wrote. Every node therefore also
@@ -293,13 +302,17 @@ function forumRepoName(): string {
  * matching nodes actually fetched.
  */
 function ownProfileNodes<
-	T extends { author: { login: string } | null; repository?: { nameWithOwner: string } }
+	T extends CommentModeration & {
+		author: { login: string } | null;
+		repository?: { nameWithOwner: string };
+	}
 >(login: string, page: { totalCount: number; nodes: T[] }): { totalCount: number; nodes: T[] } {
 	const user = login.toLowerCase();
 	const nodes = page.nodes.filter(
 		(n) =>
 			n.author?.login.toLowerCase() === user &&
-			n.repository?.nameWithOwner === forumRepoName()
+			n.repository?.nameWithOwner === forumRepoName() &&
+			!isModerated(n)
 	);
 	return {
 		totalCount: nodes.length === page.nodes.length ? page.totalCount : nodes.length,
