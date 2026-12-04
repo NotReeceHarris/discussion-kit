@@ -55,7 +55,13 @@ export interface PageInfo {
 	hasNextPage: boolean;
 }
 
-export interface Reply {
+export interface CommentModeration {
+	/** Absent on snapshots made before moderation fields were collected. */
+	isMinimized?: boolean;
+	deletedAt?: string | null;
+}
+
+export interface Reply extends CommentModeration {
 	id: string;
 	bodyHTML: string;
 	createdAt: string;
@@ -90,7 +96,7 @@ export interface Discussion {
 export type RepositoryPermission = 'ADMIN' | 'MAINTAIN' | 'WRITE' | 'TRIAGE' | 'READ';
 
 /** A comment a user left somewhere on the forum, for their profile page */
-export interface ProfileComment {
+export interface ProfileComment extends CommentModeration {
 	id: string;
 	bodyText: string;
 	createdAt: string;
