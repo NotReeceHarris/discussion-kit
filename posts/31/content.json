@@ -1,0 +1,92 @@
+{
+	"id": "D_kwDOTdVZjs4ArkrH",
+	"number": 31,
+	"title": "Who Sells GPU runs its community forum on Discussion Kit",
+	"body": "Hey @NotReeceHarris, thank you for building Discussion Kit!\n\nWe're using it to run the community forum for [Who Sells GPU](https://whosellsgpu.com), a directory of GPU cloud providers and prices. It's live at **https://whosellsgpu.com/forum/**, where buyers post GPU requests and providers share capacity and pricing.\n\nWhat we changed on top of Discussion Kit:\n- Served under `/forum` on our main site, with the site's own header and dark/light theme\n- GitHub sign-in through a GitHub App, with the token exchange running on our Cloudflare Pages functions\n- The anonymous archive turned on, so signed-out visitors can read everything\n\nIt saved us from building a forum backend, and running everything on GitHub Discussions has worked really well. Our code is public at [whosellsgpu/community](https://github.com/whosellsgpu/community) under GPL-3.0, with credit to you in the README.\n\nThanks again, and keep it going! 🙌\n",
+	"bodyHTML": "<p dir=\"auto\">Hey <a class=\"user-mention notranslate\" data-hovercard-type=\"user\" data-hovercard-url=\"/users/NotReeceHarris/hovercard\" data-octo-click=\"hovercard-link-click\" data-octo-dimensions=\"link_type:self\" href=\"https://github.com/NotReeceHarris\">@NotReeceHarris</a>, thank you for building Discussion Kit!</p>\n<p dir=\"auto\">We're using it to run the community forum for <a href=\"https://whosellsgpu.com\" rel=\"nofollow\">Who Sells GPU</a>, a directory of GPU cloud providers and prices. It's live at <strong><a href=\"https://whosellsgpu.com/forum/\" rel=\"nofollow\">https://whosellsgpu.com/forum/</a></strong>, where buyers post GPU requests and providers share capacity and pricing.</p>\n<p dir=\"auto\">What we changed on top of Discussion Kit:</p>\n<ul dir=\"auto\">\n<li>Served under <code class=\"notranslate\">/forum</code> on our main site, with the site's own header and dark/light theme</li>\n<li>GitHub sign-in through a GitHub App, with the token exchange running on our Cloudflare Pages functions</li>\n<li>The anonymous archive turned on, so signed-out visitors can read everything</li>\n</ul>\n<p dir=\"auto\">It saved us from building a forum backend, and running everything on GitHub Discussions has worked really well. Our code is public at <a href=\"https://github.com/whosellsgpu/community\">whosellsgpu/community</a> under GPL-3.0, with credit to you in the README.</p>\n<p dir=\"auto\">Thanks again, and keep it going! 🙌</p>",
+	"url": "https://github.com/NotReeceHarris/discussion-kit/discussions/31",
+	"createdAt": "2026-11-28T19:52:46Z",
+	"lastEditedAt": null,
+	"upvoteCount": 1,
+	"viewerHasUpvoted": false,
+	"locked": false,
+	"author": {
+		"login": "rudrakshkarpe",
+		"avatarUrl": "https://avatars.githubusercontent.com/u/78851635?u=766c16632b7bc6ce555212386fe6c0b004d6c4af&v=4",
+		"url": "https://github.com/rudrakshkarpe"
+	},
+	"category": {
+		"id": "DIC_kwDOTdVZjs4DBhx0",
+		"name": "Show and tell",
+		"slug": "show-and-tell",
+		"emojiHTML": "<div>🙌</div>",
+		"description": "Show off something you've made",
+		"isAnswerable": false
+	},
+	"reactionGroups": [
+		{
+			"content": "THUMBS_UP",
+			"viewerHasReacted": false,
+			"reactors": {
+				"totalCount": 0
+			}
+		},
+		{
+			"content": "THUMBS_DOWN",
+			"viewerHasReacted": false,
+			"reactors": {
+				"totalCount": 0
+			}
+		},
+		{
+			"content": "LAUGH",
+			"viewerHasReacted": false,
+			"reactors": {
+				"totalCount": 0
+			}
+		},
+		{
+			"content": "HOORAY",
+			"viewerHasReacted": false,
+			"reactors": {
+				"totalCount": 0
+			}
+		},
+		{
+			"content": "CONFUSED",
+			"viewerHasReacted": false,
+			"reactors": {
+				"totalCount": 0
+			}
+		},
+		{
+			"content": "HEART",
+			"viewerHasReacted": false,
+			"reactors": {
+				"totalCount": 0
+			}
+		},
+		{
+			"content": "ROCKET",
+			"viewerHasReacted": false,
+			"reactors": {
+				"totalCount": 0
+			}
+		},
+		{
+			"content": "EYES",
+			"viewerHasReacted": false,
+			"reactors": {
+				"totalCount": 0
+			}
+		}
+	],
+	"comments": {
+		"totalCount": 0,
+		"pageInfo": {
+			"endCursor": null,
+			"hasNextPage": false
+		},
+		"nodes": []
+	}
+}
